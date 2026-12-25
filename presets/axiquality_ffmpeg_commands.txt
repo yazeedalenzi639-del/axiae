@@ -1,0 +1,32 @@
+============================================================
+Axi.aep (@_vs1a) — Axi Quality FFmpeg Presets Cheat Sheet
+Discord: https://discord.gg/9BvQz5Gq2E
+Telegram: https://t.me/Axiaep
+============================================================
+
+1) 1080p High Retention (9:16, TikTok / Reels / Shorts — No Crop)
+------------------------------------------------------------
+ffmpeg -i "input.mp4" -vf "scale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p" -r 60 -vsync cfr -c:v libx264 -preset slow -crf 17 -maxrate 25M -bufsize 50M -profile:v high -level 4.2 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k -ar 48000 "output_AxiQuality_1080p.mp4"
+
+
+2) 1080p Preserve Original Aspect Ratio (CPU — libx264 High Quality)
+------------------------------------------------------------
+ffmpeg -i "input.mp4" -vf "scale=-2:1080:flags=lanczos,setsar=1,format=yuv420p" -c:v libx264 -preset slow -crf 17 -profile:v high -pix_fmt yuv420p -c:a copy -movflags +faststart "output_1080p.mp4"
+
+
+3) 1080p Preserve Original Aspect Ratio (NVIDIA GPU — h264_nvenc)
+------------------------------------------------------------
+ffmpeg -i "input.mp4" -vf "scale=-2:1080:flags=lanczos,setsar=1,format=yuv420p" -c:v h264_nvenc -preset p6 -tune hq -rc vbr -cq 18 -b:v 0 -profile:v high -pix_fmt yuv420p -c:a copy -movflags +faststart "output_1080p.mp4"
+
+
+4) Windows Drag-and-Drop Tool
+------------------------------------------------------------
+Place convert_1080p.bat and convert_1080p.ps1 in the same folder,
+then drag one or more videos (or a folder) onto convert_1080p.bat.
+It auto-detects ffmpeg.exe, tries NVENC first, falls back to
+libx264 CRF 17, copies audio (fallback: AAC 192k), and logs time.
+
+
+Note: TikTok still applies server-side compression on upload.
+High-bitrate 1080p H.264 (yuv420p, CFR, Lanczos) minimizes quality
+loss and helps preserve sharpness — it cannot bypass re-encoding.
